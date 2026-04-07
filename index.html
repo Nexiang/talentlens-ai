@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TalentLens AI — Candidate Shortlisting & Evaluation</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="app">
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="fa-solid fa-brain"></i></div>
+      <span class="brand-text">TalentLens<span class="brand-ai">AI</span></span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <i class="fa-solid fa-chart-pie"></i><span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="jobs">
+        <i class="fa-solid fa-briefcase"></i><span>Jobs Management</span>
+      </a>
+      <a href="#" class="nav-item" data-page="candidates">
+        <i class="fa-solid fa-users"></i><span>Candidate Pool</span>
+      </a>
+      <a href="#" class="nav-item" data-page="settings">
+        <i class="fa-solid fa-gear"></i><span>System Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar-sm">SY</div>
+        <div class="user-info-sm">
+          <span class="user-name-sm">Samily Yu</span>
+          <span class="user-role-sm">HR Manager</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN WRAPPER ===== -->
+  <div class="main-wrapper">
+
+    <!-- ===== TOP BAR ===== -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+        <div class="project-badge">
+          <i class="fa-solid fa-folder-open"></i>
+          <span>Senior Full-Stack Developer — Project Alpha</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-notification" id="notifBell">
+          <i class="fa-solid fa-bell"></i>
+          <span class="notif-badge">3</span>
+          <div class="notif-dropdown" id="notifDropdown">
+            <div class="notif-header">Notifications</div>
+            <div class="notif-item unread">
+              <i class="fa-solid fa-check-circle text-green"></i>
+              <div>
+                <p>Batch processing complete: <strong>20 resumes</strong> successfully parsed.</p>
+                <span class="notif-time">2 min ago</span>
+              </div>
+            </div>
+            <div class="notif-item unread">
+              <i class="fa-solid fa-star text-amber"></i>
+              <div>
+                <p><strong>3 candidates</strong> highly recommended for review.</p>
+                <span class="notif-time">5 min ago</span>
+              </div>
+            </div>
+            <div class="notif-item">
+              <i class="fa-solid fa-shield-halved text-blue"></i>
+              <div>
+                <p>PII masking applied to all uploaded resumes.</p>
+                <span class="notif-time">10 min ago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-user">
+          <div class="user-avatar">SY</div>
+          <span class="user-name">Samily Yu</span>
+          <i class="fa-solid fa-chevron-down"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="content">
+
+      <!-- PAGE: DASHBOARD (Candidate Evaluation Dashboard) -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h1>Evaluation Dashboard</h1>
+          <div class="page-actions">
+            <button class="btn btn-outline" id="btnHeatmap"><i class="fa-solid fa-th"></i> Skills Heatmap</button>
+            <button class="btn btn-primary"><i class="fa-solid fa-download"></i> Export Report</button>
+          </div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-card metric-blue">
+            <div class="metric-icon"><i class="fa-solid fa-file-lines"></i></div>
+            <div class="metric-body">
+              <span class="metric-value" id="metricTotal">47</span>
+              <span class="metric-label">Total Resumes Processed</span>
+            </div>
+            <div class="metric-trend up"><i class="fa-solid fa-arrow-up"></i> 12%</div>
+          </div>
+          <div class="metric-card metric-green">
+            <div class="metric-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="metric-body">
+              <span class="metric-value" id="metricRecommended">8</span>
+              <span class="metric-label">Highly Recommended</span>
+            </div>
+            <div class="metric-trend up"><i class="fa-solid fa-arrow-up"></i> 3</div>
+          </div>
+          <div class="metric-card metric-purple">
+            <div class="metric-icon"><i class="fa-solid fa-bullseye"></i></div>
+            <div class="metric-body">
+              <span class="metric-value" id="metricAvgScore">74.6</span>
+              <span class="metric-label">Average Match Score</span>
+            </div>
+            <div class="metric-trend neutral"><i class="fa-solid fa-minus"></i> stable</div>
+          </div>
+        </div>
+
+        <div class="dashboard-body">
+          <div class="dashboard-table-section">
+            <div class="tier-tabs">
+              <button class="tier-tab active" data-tier="all">
+                <span class="tier-dot all"></span> All Candidates <span class="tier-count" id="countAll">10</span>
+              </button>
+              <button class="tier-tab" data-tier="recommended">
+                <span class="tier-dot green"></span> Highly Recommended <span class="tier-count" id="countGreen">3</span>
+              </button>
+              <button class="tier-tab" data-tier="kiv">
+                <span class="tier-dot amber"></span> Keep In View <span class="tier-count" id="countAmber">4</span>
+              </button>
+              <button class="tier-tab" data-tier="rejected">
+                <span class="tier-dot red"></span> Not Recommended <span class="tier-count" id="countRed">3</span>
+              </button>
+            </div>
+            <div class="table-wrapper">
+              <table class="eval-table">
+                <thead>
+                  <tr>
+                    <th>Candidate ID</th>
+                    <th>Total Score</th>
+                    <th>Technical</th>
+                    <th>Experience</th>
+                    <th>Education</th>
+                    <th>Soft Skills</th>
+                    <th>Tier</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="candidateTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="dashboard-chart-section">
+            <div class="chart-card">
+              <h3 class="chart-title">Top 5 Candidates Comparison</h3>
+              <canvas id="barChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: JOBS MANAGEMENT (Job Creation & JD Parsing) -->
+      <section class="page" id="page-jobs">
+        <div class="page-header">
+          <h1>Job Creation & JD Parsing</h1>
+          <span class="page-subtitle">Upload a Job Description and let AI extract structured requirements</span>
+        </div>
+
+        <div class="jobs-layout">
+          <!-- Upload & Progress -->
+          <div class="jobs-upload-section">
+            <div class="upload-zone" id="jdUploadZone">
+              <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+              <p class="upload-title">Drag & Drop your JD file here</p>
+              <p class="upload-subtitle">Supports PDF, DOCX — or <label for="jdFileInput" class="upload-link">browse files</label></p>
+              <input type="file" id="jdFileInput" accept=".pdf,.doc,.docx" hidden>
+            </div>
+            <div class="ai-progress-box" id="jdProgressBox" style="display:none;">
+              <div class="ai-progress-animation">
+                <div class="pulse-ring"></div>
+                <i class="fa-solid fa-robot"></i>
+              </div>
+              <p class="ai-progress-text" id="jdProgressText">AI is extracting structured job information...</p>
+              <div class="ai-progress-bar"><div class="ai-progress-fill" id="jdProgressFill"></div></div>
+            </div>
+          </div>
+
+          <!-- Parsed Result Panel -->
+          <div class="jobs-review-panel" id="jdReviewPanel" style="display:none;">
+            <div class="review-left">
+              <h3><i class="fa-solid fa-wand-magic-sparkles"></i> AI-Extracted JD Summary</h3>
+              <div class="jd-field">
+                <label>Job Title</label>
+                <input type="text" value="Senior Full-Stack Developer" class="jd-input">
+              </div>
+              <div class="jd-field">
+                <label>Hard Skills</label>
+                <div class="tag-group">
+                  <span class="tag tag-blue">React</span>
+                  <span class="tag tag-blue">Node.js</span>
+                  <span class="tag tag-blue">Python</span>
+                  <span class="tag tag-blue">PostgreSQL</span>
+                  <span class="tag tag-blue">AWS</span>
+                  <span class="tag tag-blue">Docker</span>
+                  <span class="tag tag-blue">CI/CD</span>
+                </div>
+              </div>
+              <div class="jd-field">
+                <label>Soft Skills</label>
+                <div class="tag-group">
+                  <span class="tag tag-purple">Leadership</span>
+                  <span class="tag tag-purple">Communication</span>
+                  <span class="tag tag-purple">Agile Mindset</span>
+                  <span class="tag tag-purple">Problem Solving</span>
+                </div>
+              </div>
+              <div class="jd-field">
+                <label>Experience Required</label>
+                <input type="text" value="5+ years in full-stack development" class="jd-input">
+              </div>
+              <div class="jd-field">
+                <label>Education</label>
+                <input type="text" value="Bachelor's in Computer Science or related" class="jd-input">
+              </div>
+            </div>
+            <div class="review-right">
+              <h3><i class="fa-solid fa-sliders"></i> Scoring Dimensions & Weights</h3>
+              <p class="weight-hint">Adjust the AI-suggested weights to match your priorities</p>
+              <div class="weight-slider-group">
+                <div class="weight-item">
+                  <div class="weight-label"><span>Technical Skills</span><span class="weight-val" id="wTech">40%</span></div>
+                  <input type="range" min="0" max="100" value="40" class="weight-range" data-target="wTech">
+                </div>
+                <div class="weight-item">
+                  <div class="weight-label"><span>Experience</span><span class="weight-val" id="wExp">25%</span></div>
+                  <input type="range" min="0" max="100" value="25" class="weight-range" data-target="wExp">
+                </div>
+                <div class="weight-item">
+                  <div class="weight-label"><span>Education</span><span class="weight-val" id="wEdu">15%</span></div>
+                  <input type="range" min="0" max="100" value="15" class="weight-range" data-target="wEdu">
+                </div>
+                <div class="weight-item">
+                  <div class="weight-label"><span>Soft Skills</span><span class="weight-val" id="wSoft">20%</span></div>
+                  <input type="range" min="0" max="100" value="20" class="weight-range" data-target="wSoft">
+                </div>
+              </div>
+              <div class="weight-total">
+                Total: <span id="weightTotal" class="weight-total-val">100%</span>
+              </div>
+              <button class="btn btn-primary btn-block" id="btnSaveJD"><i class="fa-solid fa-check"></i> Save & Proceed</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: CANDIDATE POOL (Batch Resume Import) -->
+      <section class="page" id="page-candidates">
+        <div class="page-header">
+          <h1>Candidate Pool — Resume Import</h1>
+          <div class="page-actions">
+            <div class="pii-toggle-group">
+              <span class="pii-label">View PII Masking</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="piiToggle">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="candidates-layout">
+          <div class="candidates-left">
+            <div class="upload-zone upload-zone-sm" id="resumeUploadZone">
+              <i class="fa-solid fa-folder-plus"></i>
+              <p>Drag & drop resumes or <label for="resumeFileInput" class="upload-link">browse</label></p>
+              <p class="upload-subtitle">Supports batch upload — PDF, DOCX</p>
+              <input type="file" id="resumeFileInput" accept=".pdf,.doc,.docx" multiple hidden>
+            </div>
+            <div class="resume-process-list" id="resumeList">
+              <div class="resume-item done">
+                <i class="fa-solid fa-file-pdf file-icon"></i>
+                <div class="resume-item-info">
+                  <span class="resume-name">resume_candidate_001.pdf</span>
+                  <div class="mini-progress"><div class="mini-progress-fill" style="width:100%"></div></div>
+                </div>
+                <span class="resume-status status-done"><i class="fa-solid fa-check"></i> Parsed</span>
+              </div>
+              <div class="resume-item done">
+                <i class="fa-solid fa-file-pdf file-icon"></i>
+                <div class="resume-item-info">
+                  <span class="resume-name">resume_candidate_002.pdf</span>
+                  <div class="mini-progress"><div class="mini-progress-fill" style="width:100%"></div></div>
+                </div>
+                <span class="resume-status status-done"><i class="fa-solid fa-check"></i> Parsed</span>
+              </div>
+              <div class="resume-item done">
+                <i class="fa-solid fa-file-word file-icon"></i>
+                <div class="resume-item-info">
+                  <span class="resume-name">john_doe_cv.docx</span>
+                  <div class="mini-progress"><div class="mini-progress-fill" style="width:100%"></div></div>
+                </div>
+                <span class="resume-status status-done"><i class="fa-solid fa-check"></i> Parsed</span>
+              </div>
+              <div class="resume-item processing">
+                <i class="fa-solid fa-file-pdf file-icon"></i>
+                <div class="resume-item-info">
+                  <span class="resume-name">resume_candidate_004.pdf</span>
+                  <div class="mini-progress"><div class="mini-progress-fill" style="width:68%"></div></div>
+                </div>
+                <span class="resume-status status-processing"><i class="fa-solid fa-spinner fa-spin"></i> 68%</span>
+              </div>
+              <div class="resume-item queued">
+                <i class="fa-solid fa-file-pdf file-icon"></i>
+                <div class="resume-item-info">
+                  <span class="resume-name">alice_wang_resume.pdf</span>
+                  <div class="mini-progress"><div class="mini-progress-fill" style="width:0%"></div></div>
+                </div>
+                <span class="resume-status status-queued"><i class="fa-solid fa-clock"></i> Queued</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="candidates-right">
+            <div class="preview-card" id="previewDefault">
+              <div class="preview-placeholder">
+                <i class="fa-solid fa-eye"></i>
+                <h3>Resume Preview</h3>
+                <p>Select a parsed resume to preview its structured content, or toggle PII Masking to see the desensitization comparison.</p>
+              </div>
+            </div>
+            <div class="preview-card preview-comparison" id="previewComparison" style="display:none;">
+              <div class="comparison-col">
+                <h4><i class="fa-solid fa-file-lines"></i> Original Resume</h4>
+                <div class="resume-preview-content">
+                  <div class="rp-section">
+                    <h5>Personal Information</h5>
+                    <p><strong>Name:</strong> John Michael Doe</p>
+                    <p><strong>Email:</strong> john.doe@email.com</p>
+                    <p><strong>Phone:</strong> +1 (555) 234-5678</p>
+                    <p><strong>Age:</strong> 32</p>
+                    <p><strong>Gender:</strong> Male</p>
+                  </div>
+                  <div class="rp-section">
+                    <h5>Experience</h5>
+                    <p><strong>Senior Developer</strong> — TechCorp Inc. (2020–Present)</p>
+                    <p>Led a team of 8 engineers building microservices with Node.js and React.</p>
+                  </div>
+                  <div class="rp-section">
+                    <h5>Skills</h5>
+                    <p>React, Node.js, Python, AWS, Docker, PostgreSQL</p>
+                  </div>
+                </div>
+              </div>
+              <div class="comparison-divider"><i class="fa-solid fa-arrow-right"></i></div>
+              <div class="comparison-col masked-col">
+                <h4><i class="fa-solid fa-shield-halved"></i> PII-Masked Version</h4>
+                <div class="resume-preview-content">
+                  <div class="rp-section">
+                    <h5>Personal Information</h5>
+                    <p><strong>Name:</strong> <span class="redacted">████████████</span></p>
+                    <p><strong>Email:</strong> <span class="redacted">██████████████</span></p>
+                    <p><strong>Phone:</strong> <span class="redacted">██████████████</span></p>
+                    <p><strong>Age:</strong> <span class="redacted">████</span></p>
+                    <p><strong>Gender:</strong> <span class="redacted">████</span></p>
+                  </div>
+                  <div class="rp-section">
+                    <h5>Experience</h5>
+                    <p><strong>Senior Developer</strong> — <span class="redacted">████████</span> (2020–Present)</p>
+                    <p>Led a team of 8 engineers building microservices with Node.js and React.</p>
+                  </div>
+                  <div class="rp-section">
+                    <h5>Skills</h5>
+                    <p>React, Node.js, Python, AWS, Docker, PostgreSQL</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: SYSTEM SETTINGS -->
+      <section class="page" id="page-settings">
+        <div class="page-header">
+          <h1>System Settings</h1>
+        </div>
+        <div class="settings-layout">
+          <div class="settings-card">
+            <h3><i class="fa-solid fa-brain"></i> AI Model Configuration</h3>
+            <div class="setting-row">
+              <label>NLP Engine</label>
+              <select class="setting-select"><option>GPT-4o (Default)</option><option>Claude 3.5 Sonnet</option><option>Gemini Pro</option></select>
+            </div>
+            <div class="setting-row">
+              <label>Embedding Model</label>
+              <select class="setting-select"><option>text-embedding-3-large</option><option>text-embedding-3-small</option></select>
+            </div>
+            <div class="setting-row">
+              <label>Matching Algorithm</label>
+              <select class="setting-select"><option>Cosine Similarity + Weighted Scoring</option><option>BM25 + Reranking</option></select>
+            </div>
+          </div>
+          <div class="settings-card">
+            <h3><i class="fa-solid fa-shield-halved"></i> Privacy & Compliance</h3>
+            <div class="setting-row">
+              <label>Auto PII Masking</label>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="setting-row">
+              <label>Data Retention Policy</label>
+              <select class="setting-select"><option>90 days</option><option>180 days</option><option>365 days</option></select>
+            </div>
+            <div class="setting-row">
+              <label>GDPR Compliance Mode</label>
+              <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+          <div class="settings-card">
+            <h3><i class="fa-solid fa-palette"></i> Interface Preferences</h3>
+            <div class="setting-row">
+              <label>Tier Threshold — Recommended</label>
+              <input type="number" class="setting-input" value="80">
+            </div>
+            <div class="setting-row">
+              <label>Tier Threshold — KIV</label>
+              <input type="number" class="setting-input" value="60">
+            </div>
+            <div class="setting-row">
+              <label>Default View</label>
+              <select class="setting-select"><option>Dashboard</option><option>Jobs Management</option><option>Candidate Pool</option></select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: CANDIDATE DETAIL -->
+      <section class="page" id="page-detail">
+        <div class="page-header">
+          <button class="btn btn-ghost" id="btnBackDashboard"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</button>
+          <h1 id="detailTitle">Candidate 001 — Evaluation Report</h1>
+        </div>
+
+        <div class="detail-layout">
+          <div class="detail-left">
+            <div class="profile-card">
+              <div class="profile-header">
+                <div class="profile-avatar" id="detailAvatar">C1</div>
+                <div>
+                  <h3 id="detailCandidateId">Candidate 001</h3>
+                  <span class="tier-badge tier-recommended" id="detailTierBadge">Highly Recommended</span>
+                </div>
+              </div>
+              <div class="profile-section">
+                <h4><i class="fa-solid fa-graduation-cap"></i> Education</h4>
+                <p id="detailEducation">M.Sc. Computer Science — Stanford University</p>
+              </div>
+              <div class="profile-section">
+                <h4><i class="fa-solid fa-briefcase"></i> Experience</h4>
+                <div id="detailExperience">
+                  <p><strong>Senior Full-Stack Developer</strong> — Google (2021–Present)</p>
+                  <p><strong>Software Engineer</strong> — Meta (2018–2021)</p>
+                </div>
+              </div>
+              <div class="profile-section">
+                <h4><i class="fa-solid fa-code"></i> Skills</h4>
+                <div class="tag-group" id="detailSkills">
+                  <span class="tag tag-blue">React</span>
+                  <span class="tag tag-blue">Node.js</span>
+                  <span class="tag tag-blue">Python</span>
+                  <span class="tag tag-blue">AWS</span>
+                  <span class="tag tag-blue">Docker</span>
+                  <span class="tag tag-purple">Leadership</span>
+                  <span class="tag tag-purple">Agile</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-right">
+            <div class="detail-right-top">
+              <div class="radar-card">
+                <h3>Capability Assessment</h3>
+                <canvas id="radarChart"></canvas>
+              </div>
+              <div class="insights-card">
+                <h3><i class="fa-solid fa-lightbulb"></i> AI Insights</h3>
+                <div class="insight-section strengths">
+                  <h4><i class="fa-solid fa-circle-check"></i> Strengths</h4>
+                  <ul id="detailStrengths">
+                    <li>Exceptional technical skills across all required stack technologies</li>
+                    <li>Strong leadership experience managing cross-functional teams</li>
+                    <li>Proven track record at top-tier tech companies</li>
+                  </ul>
+                </div>
+                <div class="insight-section gaps">
+                  <h4><i class="fa-solid fa-triangle-exclamation"></i> Skill Gaps</h4>
+                  <ul id="detailGaps">
+                    <li>Limited CI/CD pipeline experience noted</li>
+                    <li>No explicit PostgreSQL project references</li>
+                  </ul>
+                </div>
+                <div class="insight-section justification">
+                  <h4><i class="fa-solid fa-robot"></i> AI Justification</h4>
+                  <p id="detailJustification">This candidate demonstrates an outstanding alignment with the JD requirements, scoring in the top percentile for technical proficiency and leadership capabilities. Despite minor gaps in CI/CD and specific database experience, the overall profile strongly supports a "Highly Recommended" classification. The candidate's extensive experience at tier-1 companies and advanced degree provide a solid foundation for immediate impact.</p>
+                </div>
+              </div>
+            </div>
+            <div class="detail-action-bar">
+              <button class="btn btn-success"><i class="fa-solid fa-calendar-check"></i> Schedule Interview</button>
+              <button class="btn btn-warning"><i class="fa-solid fa-bookmark"></i> Move to KIV</button>
+              <button class="btn btn-danger"><i class="fa-solid fa-ban"></i> Reject</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL: Skills Heatmap -->
+<div class="modal-overlay" id="heatmapModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2><i class="fa-solid fa-th"></i> Skills Coverage Heatmap</h2>
+      <button class="modal-close" data-modal="heatmapModal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="heatmap-container" id="heatmapGrid"></div>
+      <div class="heatmap-legend">
+        <span><span class="legend-box legend-high"></span> Expert (90–100)</span>
+        <span><span class="legend-box legend-good"></span> Proficient (70–89)</span>
+        <span><span class="legend-box legend-mid"></span> Intermediate (50–69)</span>
+        <span><span class="legend-box legend-low"></span> Beginner (30–49)</span>
+        <span><span class="legend-box legend-none"></span> Not Found (0–29)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
